@@ -19,7 +19,7 @@
     "react-datepicker": "^7.6.0",
     "react-dom": "^18.3.1",
     "react-jss": "^10.10.0",
-    "uuid": "^11.1.0"
+    "uuid": "^14.0.1"
   },
   "devDependencies": {
     "@fortawesome/fontawesome-common-types": "^6.7.2",
