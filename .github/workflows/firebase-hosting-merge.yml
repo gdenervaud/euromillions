@@ -27,6 +27,9 @@ jobs:
       CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
     steps:
       - uses: actions/checkout@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: npm ci
       - name: Deploy Convex functions
         run: npx convex deploy

@@ -77,10 +77,7 @@ const Users = () => { //({ db }) => {
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
-    retrieveUsers();
-  }, []);
-
-  const retrieveUsers = async () => {
+    let cancelled = false;
 
     const getPaginatedUsers = () => { //nextPageToken => {
       // List batch of users, 1000 at a time.
@@ -104,10 +101,18 @@ const Users = () => { //({ db }) => {
       return [];
     };
 
-    const list = getPaginatedUsers();
-    console.log(list);
-    setUsers(list);
-  };
+    void (async () => {
+      const list = getPaginatedUsers();
+      console.log(list);
+      if (!cancelled) {
+        setUsers(list);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const onSaveUser = useCallback(() => { //user => {
 

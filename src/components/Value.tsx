@@ -66,11 +66,11 @@ export const Value = ({ value, checked=false, isFavorite=false, readOnly=false, 
   const classes = useStyles();
 
   const handleFavorite = useCallback(() => {
-    onFavorite && onFavorite(value, !isFavorite);
+    onFavorite?.(value, !isFavorite);
   }, [value, isFavorite, onFavorite]);
 
   const handleCLick = useCallback(() => {
-    onClick && onClick(value, !checked);
+    onClick?.(value, !checked);
   }, [value, checked, onClick]);
 
   if (readOnly) {

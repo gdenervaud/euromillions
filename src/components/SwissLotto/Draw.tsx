@@ -42,12 +42,15 @@ export const Draw: FC<SwissLottoDrawProps> = ({ draw, favorites, canEdit, onSave
   }, []);
 
   const handleSave = useCallback(async () => {
-    draw.date = date;
-    draw.numbers = numbers;
-    draw.chance = chance;
+    const savedDraw: SwissLottoDraw = {
+      ...draw,
+      date,
+      numbers,
+      chance,
+    };
     setReadOnly(true);
     setIsSaving(true);
-    await onSave(draw);
+    await onSave(savedDraw);
     setIsSaving(false);
   }, [draw, date, numbers, chance, onSave]);
 
@@ -71,7 +74,7 @@ export const Draw: FC<SwissLottoDrawProps> = ({ draw, favorites, canEdit, onSave
       await onDelete(draw);
       setIsDeleting(false);
     }
-  }, [draw, onDelete]);
+  }, [draw, onDelete, isNew]);
 
   const hide = useMemo(() => readOnly && !isDrawMatching(draw, favoritesFilter, favorites), [readOnly, draw, favorites, favoritesFilter]);
 

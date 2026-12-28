@@ -41,7 +41,7 @@ export const Serie = <DrawType extends Draw, >({ draws, maxValue, drawSize, favo
       }
     )) as ItemStats[], [values, sortCriteria, sortAscending, smoothingMethod, favorites, itemComponent]);
 
-  const filteredItems = useMemo(() => items.filter(row => (!showAsGrid && showOnlyFavorites && favorites.length)?row.isFavorite:true), [items, favorites, showOnlyFavorites]);
+  const filteredItems = useMemo(() => items.filter(row => (!showAsGrid && showOnlyFavorites && favorites.length)?row.isFavorite:true), [items, favorites, showOnlyFavorites, showAsGrid]);
 
   if (showAsGrid) {
     return (

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { createUseStyles } from "react-jss";
 
 import type { ItemStats, Trend } from "../../types";
@@ -56,29 +56,25 @@ interface RowProps {
   onFavoriteToggle: (value?: number, add?: boolean) => void;
 }
 
-export const Row = ({ row: {value, success, period, smoothing, percentageOfSuccesses, trends, trend, lastSuccess, drawSize, maxValue, smoothingMethod, isFavorite, Component}, onFavoriteToggle}: RowProps) => {
+export const Row = ({ row: {value, success, period, percentageOfSuccesses, trends, trend, lastSuccess, drawSize, maxValue, smoothingMethod, isFavorite, Component}, onFavoriteToggle}: RowProps) => {
 
   const classes = useStyles();
 
   const [showTrends, toggleTrends] = useState<boolean>(false);
   const [isTrendsInitialized, setTrendsInitialized] = useState<boolean>(false);
-  const [trendsBySmoothingMethod, setTrendsBySmoothingMethod] = useState<Trend[]>([]);
-
-  const getTrends = (smoothingMethod: SmoothingMethod): Trend[] => trends.map(t => ({
+  const getTrends = useCallback((smoothingMethod: SmoothingMethod): Trend[] => trends.map(t => ({
     ...t[smoothingMethod],
     date: t.date
-  }));
+  })), [trends]);
 
-  useEffect(() => {
-    if (isTrendsInitialized) {
-      setTrendsBySmoothingMethod(getTrends(smoothingMethod));
-    }
-  }, [trends, smoothingMethod, period, smoothing, isTrendsInitialized]);
+  const trendsBySmoothingMethod = useMemo(
+    () => (isTrendsInitialized ? getTrends(smoothingMethod) : []),
+    [isTrendsInitialized, getTrends, smoothingMethod],
+  );
 
   const handleTrendToggle = () => {
     const show = !showTrends;
     if (show && !isTrendsInitialized) {
-      setTrendsBySmoothingMethod(getTrends(smoothingMethod));
       setTrendsInitialized(true);
     }
     toggleTrends(show);

@@ -52,13 +52,16 @@ export const Draw: FC<EuroMillionsDrawProps> = ({ draw, favorites, canEdit, onSa
   }, []);
 
   const handleSave = useCallback(async () => {
-    draw.date = date;
-    draw.numbers = numbers;
-    draw.stars = stars;
-    draw.swissWin = swissWin;
+    const savedDraw: EuroMillionsDraw = {
+      ...draw,
+      date,
+      numbers,
+      stars,
+      swissWin,
+    };
     setReadOnly(true);
     setIsSaving(true);
-    await onSave(draw);
+    await onSave(savedDraw);
     setIsSaving(false);
   }, [draw, date, numbers, stars, swissWin, onSave]);
   const handleDelete = useCallback(async () => {
@@ -83,7 +86,7 @@ export const Draw: FC<EuroMillionsDrawProps> = ({ draw, favorites, canEdit, onSa
       await onDelete(draw);
       //setIsDeleting(false);
     }
-  }, [draw, onDelete]);
+  }, [draw, onDelete, isNew]);
 
   const hide = useMemo(() => readOnly && !isDrawMatching(draw, favoritesFilter, favorites), [readOnly, draw, favorites, favoritesFilter]);
 
