@@ -1,7 +1,7 @@
 import React from "react";
 import { createUseStyles } from "react-jss";
 
-import MultiToggleItem from "./MultiToggleItem";
+import MultiToggleItem, { type MultiToggleItemProps } from "./MultiToggleItem";
 
 const useStyles = createUseStyles({
   container:{
@@ -22,7 +22,15 @@ const MultiToggle = ({ children, selectedValue, onChange }: MultiToggleProps) =>
 
   const classes = useStyles();
 
-  const childrenWithProps = React.Children.map(children, child => child && React.cloneElement(child, { selectedValue: selectedValue, onSelect: onChange }));
+  const childrenWithProps = React.Children.map(children, child => {
+    if (!child || !React.isValidElement(child)) {
+      return child;
+    }
+    return React.cloneElement(child as React.ReactElement<MultiToggleItemProps>, {
+      selectedValue,
+      onSelect: onChange,
+    });
+  });
 
   return(
     <div className={classes.container} style={{gridTemplateColumns:`repeat(${childrenWithProps.length}, 34px)`}}>

@@ -1,5 +1,5 @@
 
-
+import type React from "react";
 
 import { createUseStyles } from "react-jss";
 
@@ -93,7 +93,7 @@ interface TabsProps {
 	tabs: Tab[];
 	selected: string;
 	onClick: (value: string) => void;
-	children: JSX.Element
+	children: React.JSX.Element
 }
 
 export const Tabs = ({ title, logo, tabs, selected, onClick, children }: TabsProps) => {

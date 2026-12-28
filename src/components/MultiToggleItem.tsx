@@ -37,7 +37,7 @@ export interface Item {
 	inactiveColor: string;
 }
 
-interface MultiToggleItemProps extends Item {
+export interface MultiToggleItemProps extends Item {
   selectedValue?: unknown;
 	onSelect?: (value: unknown) => void
 }

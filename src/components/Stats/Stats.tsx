@@ -2,7 +2,7 @@
 
 import { FC, useState, useCallback, useMemo } from "react";
 import { createUseStyles } from "react-jss";
-import { Scrollbars } from "react-custom-scrollbars-2";
+import { Scrollbars } from "react-custom-scrollbars-4";
 import Modal from "react-bootstrap/Modal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 

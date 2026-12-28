@@ -1,7 +1,7 @@
 import { FC, useState, useRef, useMemo } from "react";
 import { createUseStyles } from "react-jss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Scrollbars } from "react-custom-scrollbars-2";
+import { Scrollbars } from "react-custom-scrollbars-4";
 
 import type { Draw, DrawProps, Favorite } from "../../types";
 import { FavoritesFilter } from "../../types";
@@ -77,7 +77,7 @@ export const Draws = <DrawType extends Draw, >(
 
   const classes = useStyles();
 
-  const scrollIntoViewRef = useRef(null);
+  const scrollIntoViewRef = useRef<HTMLUListElement>(null);
 
   const [favoritesFilter, setFavoritesFilter] = useState(FavoritesFilter.off);
 
