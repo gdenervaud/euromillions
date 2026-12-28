@@ -1,21 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useCallback } from "react";
 import { createUseStyles } from "react-jss";
-//import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Scrollbars } from "react-custom-scrollbars-4";
-
-// Import the functions you need from the SDKs you need
-//import { initializeApp } from "firebase-admin";
-//import { getAuth } from "firebase/auth";
-
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-//import { getDbItem } from "../helpers/DbHelper";
-//import { firebaseConfig } from "../firebaseConfig";
-
-// Initialize Firebase
-//const app = initializeApp(firebaseConfig);
-//const auth = getAuth(app);
+import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
+import { Loader } from "./Loader";
 
 const useStyles = createUseStyles({
   container: {
@@ -52,7 +40,9 @@ const useStyles = createUseStyles({
 });
 
 interface UserItem {
-  id: string
+  _id: string;
+  name: string;
+  email?: string;
 }
 
 interface UserProps {
@@ -62,77 +52,47 @@ interface UserProps {
 }
 
 const User = ({ user, onSave, onDelete }: UserProps) => {
-
   const classes = useStyles();
   window.console.log(user, onSave, onDelete);
   return (
-    <div className={classes.user}></div>
+    <div className={classes.user}>
+      <div>{user.name}</div>
+      {user.email ? <div>{user.email}</div> : null}
+    </div>
   );
 };
 
-const Users = () => { //({ db }) => {
-
+const Users = () => {
   const classes = useStyles();
+  const usersData = useQuery(api.users.list);
 
-  const [users, setUsers] = useState([]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const getPaginatedUsers = () => { //nextPageToken => {
-      // List batch of users, 1000 at a time.
-      // auth
-      //   .listUsers(1000, nextPageToken)
-      //   .then(result => {
-      //     const list = result.users.reduce((acc, userRecord) => {
-      //       acc.push(userRecord.toJSON());
-      //       return acc;
-      //     }, []);
-      //     if (result.pageToken) {
-      //       // List next batch of users.
-      //       return [...list, ...getPaginatedUsers(result.pageToken)];
-      //     }
-      //     return list;
-      //   })
-      //   .catch(error => {
-      //     console.log("Error listing users:", error);
-      //     return [];
-      //   });
-      return [];
-    };
-
-    void (async () => {
-      const list = getPaginatedUsers();
-      console.log(list);
-      if (!cancelled) {
-        setUsers(list);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
+  const onSaveUser = useCallback(() => {
   }, []);
 
-  const onSaveUser = useCallback(() => { //user => {
-
+  const onDeleteUser = useCallback(() => {
   }, []);
 
-  const onDeleteUser = useCallback(() => { //user => {
-
-  }, []);
+  const isLoading = usersData === undefined;
 
   return (
     <div className={classes.container}>
       <Scrollbars autoHide>
-        <div className={classes.users} >
-          <ul>
-            {users.map((user: UserItem) => (
-              <li key={user.id} >
-                <User user={user} onSave={onSaveUser} onDelete={onDeleteUser} />
-              </li>
-            ))}
-          </ul>
+        <div className={classes.users}>
+          {isLoading ? (
+            <Loader text="Récupération des utilisateurs..." shadow={false} />
+          ) : (
+            <ul>
+              {usersData.map((user) => (
+                <li key={user._id}>
+                  <User
+                    user={user}
+                    onSave={onSaveUser}
+                    onDelete={onDeleteUser}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </Scrollbars>
     </div>

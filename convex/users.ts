@@ -17,6 +17,24 @@ export const getByClerkId = query({
   },
 });
 
+export const list = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      return [];
+    }
+    const caller = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .first();
+    if (!caller?.admin) {
+      return [];
+    }
+    return await ctx.db.query("users").withIndex("by_name").collect();
+  },
+});
+
 export const createOrUpdateUser = mutation({
   args: {
     clerkId: v.string(),
