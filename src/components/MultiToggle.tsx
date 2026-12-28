@@ -12,8 +12,19 @@ const useStyles = createUseStyles({
   }
 });
 
+type MultiToggleChild = React.ReactElement<
+  MultiToggleItemProps,
+  typeof MultiToggleItem
+>;
+
+function isMultiToggleItemElement(
+  child: React.ReactNode
+): child is MultiToggleChild {
+  return React.isValidElement(child) && child.type === MultiToggleItem;
+}
+
 interface MultiToggleProps {
-  children: React.ReactElement | React.ReactElement[];
+  children: MultiToggleChild | MultiToggleChild[];
   selectedValue: unknown;
   onChange: (value: unknown) => void;
 }
@@ -23,17 +34,19 @@ const MultiToggle = ({ children, selectedValue, onChange }: MultiToggleProps) =>
   const classes = useStyles();
 
   const childrenWithProps = React.Children.map(children, child => {
-    if (!child || !React.isValidElement(child)) {
+    if (!isMultiToggleItemElement(child)) {
       return child;
     }
-    return React.cloneElement(child as React.ReactElement<MultiToggleItemProps>, {
+    return React.cloneElement(child, {
       selectedValue,
       onSelect: onChange,
     });
   });
 
+  const childCount = React.Children.count(childrenWithProps);
+
   return(
-    <div className={classes.container} style={{gridTemplateColumns:`repeat(${childrenWithProps.length}, 34px)`}}>
+    <div className={classes.container} style={{gridTemplateColumns:`repeat(${childCount}, 34px)`}}>
       {childrenWithProps}
     </div>
   );
