@@ -1,5 +1,5 @@
 import { query, mutation } from "./_generated/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 
 export const get = query({
   args: { id: v.string() },
@@ -22,14 +22,20 @@ export const list = query({
   handler: async (ctx) => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) {
-      return [];
+      throw new ConvexError({
+        code: "UNAUTHENTICATED",
+        message: "Not authenticated",
+      });
     }
     const caller = await ctx.db
       .query("users")
       .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
       .first();
     if (!caller?.admin) {
-      return [];
+      throw new ConvexError({
+        code: "FORBIDDEN",
+        message: "Admin access required",
+      });
     }
     return await ctx.db.query("users").withIndex("by_name").collect();
   },

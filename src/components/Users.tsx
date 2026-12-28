@@ -1,9 +1,43 @@
-import { useCallback } from "react";
+import { Component, useCallback, type ReactNode } from "react";
 import { createUseStyles } from "react-jss";
 import { Scrollbars } from "react-custom-scrollbars-4";
 import { useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
 import { api } from "../../convex/_generated/api";
 import { Loader } from "./Loader";
+
+type UsersListErrorData = {
+  code?: string;
+  message?: string;
+};
+
+function usersListErrorMessage(error: unknown): string {
+  if (error instanceof ConvexError) {
+    const data = error.data as UsersListErrorData;
+    if (data.code === "UNAUTHENTICATED" || data.code === "FORBIDDEN") {
+      return "Vous n'avez pas l'autorisation de consulter les utilisateurs.";
+    }
+  }
+  return "Impossible de charger les utilisateurs.";
+}
+
+class UsersListErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: unknown | null }
+> {
+  state = { error: null as unknown | null };
+
+  static getDerivedStateFromError(error: unknown) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error !== null) {
+      return <div>{usersListErrorMessage(this.state.error)}</div>;
+    }
+    return this.props.children;
+  }
+}
 
 const useStyles = createUseStyles({
   container: {
@@ -62,8 +96,7 @@ const User = ({ user, onSave, onDelete }: UserProps) => {
   );
 };
 
-const Users = () => {
-  const classes = useStyles();
+const UsersList = () => {
   const usersData = useQuery(api.users.list);
 
   const onSaveUser = useCallback(() => {
@@ -72,27 +105,35 @@ const Users = () => {
   const onDeleteUser = useCallback(() => {
   }, []);
 
-  const isLoading = usersData === undefined;
+  if (usersData === undefined) {
+    return <Loader text="Récupération des utilisateurs..." shadow={false} />;
+  }
+
+  return (
+    <ul>
+      {usersData.map((user) => (
+        <li key={user._id}>
+          <User
+            user={user}
+            onSave={onSaveUser}
+            onDelete={onDeleteUser}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+const Users = () => {
+  const classes = useStyles();
 
   return (
     <div className={classes.container}>
       <Scrollbars autoHide>
         <div className={classes.users}>
-          {isLoading ? (
-            <Loader text="Récupération des utilisateurs..." shadow={false} />
-          ) : (
-            <ul>
-              {usersData.map((user) => (
-                <li key={user._id}>
-                  <User
-                    user={user}
-                    onSave={onSaveUser}
-                    onDelete={onDeleteUser}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
+          <UsersListErrorBoundary>
+            <UsersList />
+          </UsersListErrorBoundary>
         </div>
       </Scrollbars>
     </div>
